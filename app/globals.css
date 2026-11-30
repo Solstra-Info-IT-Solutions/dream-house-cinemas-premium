@@ -1581,3 +1581,18 @@ html, body, button, input, textarea, select, option {
  .dhc-site .dhc-reel-frame{top:16px;right:16px}
 }
 @media(prefers-reduced-motion:reduce){.dhc-site .dhc-marquee-track{animation:none}}
+
+
+/* Final mobile lockup sizing: keep the brand name and descriptor readable at 320px. */
+@media (max-width: 560px) {
+  .dhc-site .dhc-nav .brand-name {
+    font-size: 12px !important;
+    letter-spacing: .015em !important;
+    line-height: 1.15 !important;
+  }
+  .dhc-site .dhc-nav .brand-name small {
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+    line-height: 1.15 !important;
+  }
+}
