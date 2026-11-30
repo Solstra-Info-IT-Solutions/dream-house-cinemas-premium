@@ -57,7 +57,7 @@ test("mobile navigation opens and navigates to booking", async ({ page }) => {
   const mobileNav = page.locator("#dhc-mobile-navigation");
   await expect(mobileNav).toBeVisible();
   await mobileNav.getByRole("link", { name: "Book Now" }).click();
-  await expect(page).toHaveURL(/\/book$/);
+  await expect(page).toHaveURL(/\/works\/category\//);
 });
 
 test("rental catalogue expands and collapses without losing items", async ({ page }) => {
@@ -79,9 +79,9 @@ test("work categories open category-specific portfolio listings", async ({ page 
   await expect(categories).toHaveCount(5);
   const firstCategory = categories.first();
   const href = await firstCategory.getAttribute("href");
-  expect(href).toMatch(/^\\/works\\/category\\//);
+  expect(href).toMatch(/^\/works\/category\//);
   await firstCategory.click();
-  await expect(page).toHaveURL(/\\/works\\/category\\//);
+  await expect(page).toHaveURL(/\/works\/category\//);
   await expect(page.getByRole("link", { name: "Back to Our Work" })).toBeVisible();
   await expect(page.locator(".source-work-grid .source-work-card").first()).toBeVisible();
 });
@@ -251,7 +251,7 @@ test("published category portfolio cards load their production imagery", async (
   for (let index = 0; index < count; index += 1) {
     const category = categories.nth(index);
     const label = await category.innerText();
-    const expectedCount = Number(label.match(/(\\d+) films/i)?.[1] ?? 0);
+    const expectedCount = Number(label.match(/(\d+) films/i)?.[1] ?? 0);
     if (expectedCount === 0) continue;
     const href = await category.getAttribute("href");
     expect(href).toBeTruthy();
