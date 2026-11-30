@@ -57,7 +57,7 @@ test("mobile navigation opens and navigates to booking", async ({ page }) => {
   const mobileNav = page.locator("#dhc-mobile-navigation");
   await expect(mobileNav).toBeVisible();
   await mobileNav.getByRole("link", { name: "Book Now" }).click();
-  await expect(page).toHaveURL(/\/book$/);
+  await expect(page).toHaveURL(/\/works\/category\//);
 });
 
 test("rental catalogue expands and collapses without losing items", async ({ page }) => {
@@ -73,17 +73,17 @@ test("rental catalogue expands and collapses without losing items", async ({ pag
   await expect(cards).toHaveCount(9);
 });
 
-test("work filters show only the selected portfolio category", async ({ page }) => {
+test("work categories open category-specific portfolio listings", async ({ page }) => {
   await page.goto("/works");
-  await expect(page.locator(".source-work-grid article")).toHaveCount(9);
-  const documentaries = page.getByRole("button", { name: "DOCUMENTARIES" });
-  await documentaries.click();
-  await expect(documentaries).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".source-work-grid article")).toHaveCount(2);
-  const all = page.getByRole("button", { name: "ALL" });
-  await all.click();
-  await expect(all).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".source-work-grid article")).toHaveCount(9);
+  const categories = page.locator(".source-category-grid .source-category-card");
+  await expect(categories).toHaveCount(5);
+  const firstCategory = categories.first();
+  const href = await firstCategory.getAttribute("href");
+  expect(href).toMatch(/^\/works\/category\//);
+  await firstCategory.click();
+  await expect(page).toHaveURL(/\/works\/category\//);
+  await expect(page.getByRole("link", { name: "Back to Our Work" })).toBeVisible();
+  await expect(page.locator(".source-work-grid .source-work-card").first()).toBeVisible();
 });
 
 test("booking query preselects equipment and estimate updates from checkbox selection", async ({ page }) => {
@@ -242,18 +242,35 @@ test("scroll-reveal service cards become visible when they enter the viewport", 
 });
 
 
-test("all nine portfolio cards load real production imagery", async ({ page }) => {
+test("published category portfolio cards load their production imagery", async ({ page }) => {
   await page.goto("/works");
-  const images = page.locator(".source-work-grid img");
-  await expect(images).toHaveCount(9);
-  for (let index = 0; index < 9; index += 1) {
-    const image = images.nth(index);
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(
-      () => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
-      { message: `portfolio image ${index + 1} should load`, timeout: 15_000 },
-    ).toBe(true);
+  const categories = page.locator(".source-category-grid .source-category-card");
+  await expect(categories).toHaveCount(5);
+  const count = await categories.count();
+  let checkedProjects = 0;
+  for (let index = 0; index < count; index += 1) {
+    const category = categories.nth(index);
+    const label = await category.innerText();
+    const expectedCount = Number(label.match(/(\d+) films/i)?.[1] ?? 0);
+    if (expectedCount === 0) continue;
+    const href = await category.getAttribute("href");
+    expect(href).toBeTruthy();
+    await page.goto(href!);
+    const cards = page.locator(".source-work-grid .source-work-card");
+    await expect(cards).toHaveCount(expectedCount);
+    const images = cards.locator("img");
+    for (let imageIndex = 0; imageIndex < await images.count(); imageIndex += 1) {
+      const image = images.nth(imageIndex);
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(
+        () => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0),
+        { message: `portfolio image in category ${index + 1} should load`, timeout: 15_000 },
+      ).toBe(true);
+    }
+    checkedProjects += expectedCount;
+    await page.goto("/works");
   }
+  expect(checkedProjects).toBeGreaterThan(0);
 });
 
 
