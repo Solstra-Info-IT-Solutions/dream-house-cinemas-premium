@@ -1596,5 +1596,3 @@ html, body, button, input, textarea, select, option {
     line-height: 1.15 !important;
   }
 }
-
-/* Merge reconciliation: preserve main stylesheet and PR-specific refinements. */
