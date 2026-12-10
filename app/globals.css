@@ -1596,3 +1596,20 @@ html, body, button, input, textarea, select, option {
     line-height: 1.15 !important;
   }
 }
+
+/* Keep the mobile header wordmark readable at narrow viewport widths. */
+@media (max-width: 560px) {
+  .dhc-nav .brand { gap: 8px; }
+  .dhc-nav .brand-name {
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .dhc-nav .brand-name small {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    transform: scaleX(0.9);
+    transform-origin: left center;
+  }
+}
