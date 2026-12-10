@@ -56,8 +56,10 @@ test("mobile navigation opens and navigates to booking", async ({ page }) => {
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const mobileNav = page.locator("#dhc-mobile-navigation");
   await expect(mobileNav).toBeVisible();
-  await mobileNav.getByRole("link", { name: "Book Now" }).click();
-  await expect(page).toHaveURL(/\/works\/category\//);
+  const bookNow = mobileNav.getByRole("link", { name: "Book Now" });
+  await expect(bookNow).toHaveAttribute("href", "/book");
+  await bookNow.click();
+  await expect(page).toHaveURL(/\/book(?:\?.*)?$/);
 });
 
 test("rental catalogue expands and collapses without losing items", async ({ page }) => {
