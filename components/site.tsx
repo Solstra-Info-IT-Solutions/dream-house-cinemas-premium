@@ -106,10 +106,10 @@ export function RentalPage(){
  <section className="wrap source-content"><div className="eyebrow">— What We Rent —</div><EquipmentCatalogue/><div className="source-trust-strip"><span>🚚 Flexible Rental Periods</span><span>♡ Well Maintained Gear</span><span>🕒 Timely Delivery</span><span>🎧 Expert Support</span><span>✓ Trusted by Professionals</span></div><div className="source-bottom-cta"><p>Need equipment for your next shoot?</p><Link className="button-gold" href="/book?type=rental">Check availability</Link></div></section><Footer/></main>;
 }
 
-export function WorksPage(){
- const [categories,setCategories]=useState<{id:string;name:string;slug:string;projects:{id:string}[]}[]>([]);
+export function WorksPage({initialCategories}:{initialCategories:{id:string;name:string;slug:string;projects:{id:string}[]}[]}){
+ const categories=initialCategories;
  const [recent,setRecent]=useState<{id:string;title:string;slug:string;coverImage:string|null;description:string;mediaUrl:string|null}[]>([]);
- useEffect(()=>{let live=true;Promise.all([fetch("/api/public/works").then(r=>r.ok?r.json():null),fetch("/api/public/recent-works").then(r=>r.ok?r.json():null)]).then(([workData,recentData])=>{if(!live)return;if(workData?.categories)setCategories(workData.categories);if(recentData?.items)setRecent(recentData.items);}).catch(()=>{});return()=>{live=false};},[]);
+ useEffect(()=>{let live=true;fetch("/api/public/recent-works").then(r=>r.ok?r.json():null).then(data=>{if(live&&Array.isArray(data?.items))setRecent(data.items);}).catch(()=>{});return()=>{live=false};},[]);
  return <main className="site-shell dhc-site"><Header/><section className="wrap source-works">
   <div className="source-works-intro"><div className="eyebrow">Our Work —</div><h1 className="serif">Featured <em>Work</em></h1><p>Explore our featured films by category. Choose a category to see only its productions, then open a film to watch the full video.</p></div>
   <div className="source-category-grid">{categories.map(c=><Link key={c.id} href={"/works/category/"+c.slug} className="source-category-card"><span className="eyebrow">{c.projects.length} films</span><h2 className="serif">{c.name}</h2><span className="source-category-action">Explore films</span></Link>)}</div>
