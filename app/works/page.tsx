@@ -15,7 +15,7 @@ export default async function Page() {
       projects: {
         where: { published: true },
         orderBy: { sortOrder: "asc" },
-        select: { id: true },
+        select: { id: true, coverImage: true },
       },
     },
   });
