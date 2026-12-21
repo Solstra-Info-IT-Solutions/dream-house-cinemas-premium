@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import type {FormEvent} from "react";
 type Category={id:string;name:string;slug:string;active:boolean};
-type Equipment={id:string;name:string;price:number;active:boolean;categoryId:string;category:Category};
+type Equipment={id:string;name:string;description:string;price:number;imageUrl:string|null;sortOrder:number;active:boolean;categoryId:string;category:Category};
 type Project={id:string;title:string;slug:string;description:string;coverImage:string|null;mediaUrl:string|null;published:boolean;featured:boolean;recent:boolean;sortOrder:number;category:Category};
 type Enquiry={id:string;name:string;email:string;phone:string;subject:string;message:string;adminNotes:string;followUpAt:string|null;status:string;createdAt:string;equipment:{equipment:Equipment}[]};
 type RecentWork={id:string;title:string;slug:string;description:string;coverImage:string|null;mediaUrl:string|null;published:boolean};
