@@ -11,6 +11,12 @@ const panel={padding:22,border:"1px solid #4a4134",background:"#101010",marginBo
 const buttonStyle={marginLeft:8,padding:"7px 11px",cursor:"pointer"} as const;
 export default function AdminManagePage(){
  const [tab,setTab]=useState("projects"),[categories,setCategories]=useState<Category[]>([]),[equipment,setEquipment]=useState<Equipment[]>([]),[projects,setProjects]=useState<Project[]>([]),[recentWorks,setRecentWorks]=useState<RecentWork[]>([]),[enquiries,setEnquiries]=useState<Enquiry[]>([]),[message,setMessage]=useState("");
+ const [enquirySearch,setEnquirySearch]=useState("");
+ const [enquiryStatus,setEnquiryStatus]=useState("ALL");
+ const [expandedEnquiry,setExpandedEnquiry]=useState("");
+ const [pageKey,setPageKey]=useState("home");
+ const [pageTitle,setPageTitle]=useState("");
+ const [pageDescription,setPageDescription]=useState("");
  const [categoryName,setCategoryName]=useState(""),[itemName,setItemName]=useState(""),[itemPrice,setItemPrice]=useState(""),[categoryId,setCategoryId]=useState("");
  const [title,setTitle]=useState(""),[description,setDescription]=useState(""),[coverImage,setCoverImage]=useState(""),[mediaUrl,setMediaUrl]=useState(""),[projectCategory,setProjectCategory]=useState(""),[editingProjectId,setEditingProjectId]=useState("");
  const [recentTitle,setRecentTitle]=useState(""),[recentDescription,setRecentDescription]=useState(""),[recentCoverImage,setRecentCoverImage]=useState(""),[recentMediaUrl,setRecentMediaUrl]=useState(""),[editingRecentId,setEditingRecentId]=useState("");
