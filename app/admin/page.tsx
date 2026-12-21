@@ -124,7 +124,7 @@ export default async function AdminPage() {
         <p style={{ color: "#aaa", lineHeight: 1.8, maxWidth: 760 }}>
           Manage portfolio categories, featured films, Recent Works, equipment catalogue, customer enquiries and contact location settings from one workspace.
         </p>
-        <a className="button-gold" href="/admin/manage" style={{ display: "inline-flex", marginTop: 12 }}>Open CMS manager</a>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 12 }}><a className="button-gold" href="/admin/manage" style={{ display: "inline-flex" }}>Open CMS manager</a><a className="button-line" href="/admin/page-builder" style={{ display: "inline-flex" }}>Open Page Studio</a></div>
       </section>
     </main>
   );
