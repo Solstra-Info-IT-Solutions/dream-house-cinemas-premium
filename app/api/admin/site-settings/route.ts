@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";\nimport { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/admin-auth";
 import { db } from "@/lib/db";
 const schema = z.object({
@@ -21,10 +22,11 @@ export async function PUT(req: NextRequest) {
   const denied = await requireAdmin(); if (denied) return denied;
   const parsed = schema.safeParse(await req.json());
   if (!parsed.success) return NextResponse.json({ error: "Please check all website settings fields." }, { status: 400 });
+  const data = { ...parsed.data, socialLinks: parsed.data.socialLinks as Prisma.InputJsonValue, pageContent: parsed.data.pageContent as Prisma.InputJsonValue };
   const settings = await db.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", ...parsed.data },
-    update: parsed.data
+    create: { id: "global", ...data },
+    update: data
   });
   return NextResponse.json({ settings });
 }
