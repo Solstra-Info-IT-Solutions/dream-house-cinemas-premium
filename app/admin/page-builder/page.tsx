@@ -253,6 +253,7 @@ export default function PageBuilderPage() {
             <small style={{ color: "#aaa" }}>{asset.folder} · {asset.mimeType}</small>
             <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
               <button style={lineButton} onClick={() => { navigator.clipboard.writeText(asset.url).then(() => setMessage("Asset URL copied.")); }}>Copy URL</button>
+              <button style={lineButton} onClick={() => { setImageUrl(asset.url); setAltText(asset.altText); setTab("builder"); setMessage("Media asset selected for the page section."); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Use in section</button>
               <button style={lineButton} onClick={() => editAsset(asset)}>Edit</button>
               <button style={lineButton} onClick={() => deleteAsset(asset)}>Delete</button>
             </div>
