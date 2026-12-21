@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { z } from "zod";
+import { Resend } from "resend";
 import { db } from "@/lib/db";
-
-export const runtime = "nodejs";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -28,22 +26,17 @@ export async function POST(request: NextRequest) {
       include: { equipment: { include: { equipment: true } } }
     });
 
-    const sender = process.env.GMAIL_SMTP_USER || "josedeepam@gmail.com";
-    const appPassword = process.env.GMAIL_APP_PASSWORD;
     const recipient = process.env.ENQUIRY_TO_EMAIL || "josedeepam@gmail.com";
-    const emailConfigured = Boolean(sender && appPassword && recipient);
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL;
+    const emailConfigured = Boolean(apiKey && from);
     let emailSent = false;
 
     if (emailConfigured) {
-      const transporter = nodemailer.createTransport({
-        host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
-        auth: { user: sender, pass: appPassword }
-      });
+      const resend = new Resend(apiKey);
       const selected = enquiry.equipment.map(row => row.equipment.name).join(", ") || "No equipment selected";
-      await transporter.sendMail({
-        from: { name: "Dream House Cinemas Website", address: sender },
+      const result = await resend.emails.send({
+        from: from!,
         to: recipient,
         replyTo: data.email,
         subject: `Website enquiry: ${enquiry.subject}`,
@@ -57,8 +50,12 @@ export async function POST(request: NextRequest) {
           data.message || "-",
           "",
           `Enquiry ID: ${enquiry.id}`
-        ].join("\\n")
+        ].join("\n")
       });
+      if (result.error) {
+        console.error("Resend email delivery failed", result.error);
+        return NextResponse.json({ ok: true, enquiryId: enquiry.id, emailConfigured, emailSent: false, emailError: "Enquiry saved, but email notification could not be sent." }, { status: 201 });
+      }
       emailSent = true;
     }
 
