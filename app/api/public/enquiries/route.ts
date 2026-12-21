@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
       include: { equipment: { include: { equipment: true } } }
     });
 
-    const recipient = process.env.ENQUIRY_TO_EMAIL || "josedeepam@gmail.com";
+    const siteSettings = await db.siteSetting.findUnique({ where: { id: "global" }, select: { contactEmail: true } });
+    const recipient = siteSettings?.contactEmail || process.env.ENQUIRY_TO_EMAIL || "josedeepam@gmail.com";
     const smtpUser = process.env.GMAIL_SMTP_USER || "josedeepam@gmail.com";
     const smtpPassword = process.env.GMAIL_APP_PASSWORD;
     const emailConfigured = Boolean(smtpUser && smtpPassword);
