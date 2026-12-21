@@ -151,7 +151,8 @@ export function ContactPage(){
  const [contactNotice,setContactNotice]=useState("");
  async function submitContact(event:React.FormEvent<HTMLFormElement>){
   event.preventDefault();setContactBusy(true);setContactNotice("");
-  const values=new FormData(event.currentTarget);
+  const formElement=event.currentTarget;
+  const values=new FormData(formElement);
   const enquiryType=String(values.get("Enquiry Type")||"General");
   const projectType=String(values.get("Project Type")||"");
   const message=String(values.get("Message")||"");
@@ -160,7 +161,7 @@ export function ContactPage(){
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||"Unable to submit your message. Please try again.");
    setContactNotice(result.emailConfigured?"Thank you. Your message has been sent to our team.":"Your message has been received, but email delivery is not configured yet.");
-   event.currentTarget.reset();
+   formElement.reset();
   }catch(error){setContactNotice(error instanceof Error?error.message:"Unable to submit your message. Please try again.");}
   finally{setContactBusy(false);}
  }
