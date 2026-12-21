@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
       include: { equipment: { include: { equipment: true } } }
     });
 
-    const recipient = process.env.ENQUIRY_TO_EMAIL;
+    const recipient = process.env.ENQUIRY_TO_EMAIL || "josedeepam@gmail.com";
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM_EMAIL;
     if (recipient && apiKey && from) {
