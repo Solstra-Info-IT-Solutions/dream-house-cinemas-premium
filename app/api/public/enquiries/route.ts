@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { z } from "zod";
-import { Resend } from "resend";
 import { db } from "@/lib/db";
+
+export const runtime = "nodejs";
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -20,24 +22,47 @@ export async function POST(request: NextRequest) {
     const uniqueIds = [...new Set(data.equipmentIds)];
     const items = uniqueIds.length ? await db.equipmentItem.findMany({ where: { id: { in: uniqueIds }, active: true }, select: { id: true } }) : [];
     if (items.length !== uniqueIds.length) return NextResponse.json({ error: "One or more selected equipment items are unavailable." }, { status: 400 });
+
     const enquiry = await db.enquiry.create({
-      data: { name: data.name, email: data.email, phone: data.phone, subject: data.subject || "Equipment enquiry", message: data.message || "", equipment: { create: items.map(item => ({ equipmentId: item.id })) } },
+      data: { name: data.name, email: data.email, phone: data.phone, subject: data.subject || "Website enquiry", message: data.message || "", equipment: { create: items.map(item => ({ equipmentId: item.id })) } },
       include: { equipment: { include: { equipment: true } } }
     });
 
+    const sender = process.env.GMAIL_SMTP_USER || "josedeepam@gmail.com";
+    const appPassword = process.env.GMAIL_APP_PASSWORD;
     const recipient = process.env.ENQUIRY_TO_EMAIL || "josedeepam@gmail.com";
-    const apiKey = process.env.RESEND_API_KEY;
-    const from = process.env.RESEND_FROM_EMAIL;
-    if (recipient && apiKey && from) {
-      const resend = new Resend(apiKey);
-      const selected = enquiry.equipment.map(row => row.equipment.name).join(", ") || "No equipment selected";
-      await resend.emails.send({
-        from, to: recipient, replyTo: data.email,
-        subject: `Website enquiry: ${enquiry.subject}`,
-        text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone}\nEquipment: ${selected}\n\nMessage:\n${data.message || "-"}\n\nEnquiry ID: ${enquiry.id}`
+    const emailConfigured = Boolean(sender && appPassword && recipient);
+    let emailSent = false;
+
+    if (emailConfigured) {
+      const transporter = nodemailer.createTransport({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: { user: sender, pass: appPassword }
       });
+      const selected = enquiry.equipment.map(row => row.equipment.name).join(", ") || "No equipment selected";
+      await transporter.sendMail({
+        from: { name: "Dream House Cinemas Website", address: sender },
+        to: recipient,
+        replyTo: data.email,
+        subject: `Website enquiry: ${enquiry.subject}`,
+        text: [
+          `Name: ${data.name}`,
+          `Email: ${data.email}`,
+          `Phone: ${data.phone}`,
+          `Equipment: ${selected}`,
+          "",
+          "Message:",
+          data.message || "-",
+          "",
+          `Enquiry ID: ${enquiry.id}`
+        ].join("\\n")
+      });
+      emailSent = true;
     }
-    return NextResponse.json({ ok: true, enquiryId: enquiry.id, emailConfigured: Boolean(recipient && apiKey && from) }, { status: 201 });
+
+    return NextResponse.json({ ok: true, enquiryId: enquiry.id, emailConfigured, emailSent }, { status: 201 });
   } catch (error) {
     console.error("Enquiry submission failed", error);
     return NextResponse.json({ error: "We could not submit your enquiry. Please try again." }, { status: 500 });
