@@ -86,13 +86,13 @@ const sourceServices = [
 ];
 
 function EquipmentCatalogue({compact=false}:{compact?:boolean}){
- const [groups,setGroups]=useState<{id:string;title:string;items:{id:string;name:string;price:number}[]}[]>(equipmentGroups.map((g,i)=>({id:String(i),title:g.title,items:g.items.map(item=>({id:item.name,name:item.name,price:item.price}))})));
- useEffect(()=>{let live=true;fetch("/api/public/equipment").then(r=>r.ok?r.json():null).then(data=>{if(live&&data?.categories?.length)setGroups(data.categories.map((g:{id:string;name:string;items:{id:string;name:string;price:number}[]})=>({id:g.id,title:g.name,items:g.items})));}).catch(()=>{});return()=>{live=false};},[]);
+ const [groups,setGroups]=useState<{id:string;title:string;items:{id:string;name:string;price:number;imageUrl?:string|null}[]}[]>(equipmentGroups.map((g,i)=>({id:String(i),title:g.title,items:g.items.map(item=>({id:item.name,name:item.name,price:item.price,imageUrl:null}))})));
+ useEffect(()=>{let live=true;fetch("/api/public/equipment").then(r=>r.ok?r.json():null).then(data=>{if(live&&data?.categories?.length)setGroups(data.categories.map((g:{id:string;name:string;items:{id:string;name:string;price:number;imageUrl?:string|null}[]})=>({id:g.id,title:g.name,items:g.items})));}).catch(()=>{});return()=>{live=false};},[]);
  const [expanded,setExpanded]=useState<Record<string,boolean>>({});
  return <div className={compact?"dhc-catalogue dhc-catalogue-compact":"dhc-catalogue"}>
   {groups.map(group=>{const visible=expanded[group.id]?group.items:group.items.slice(0,6);return <section className="dhc-catalogue-category" key={group.id}>
    <div className="dhc-catalogue-heading"><div><span className="eyebrow">Equipment category</span><h3>{group.title}</h3></div><span className="dhc-catalogue-count">{group.items.length} items</span></div>
-   <div className="dhc-catalogue-grid" id={"catalogue-"+group.id}>{visible.map(item=><article className="dhc-catalogue-card" key={item.id}><h4>{item.name}</h4><div className="dhc-catalogue-card-bottom"><strong>{money(item.price)}</strong><Link href={"/book?type=rental&item="+encodeURIComponent(item.name)+"&equipmentId="+encodeURIComponent(item.id)}>Add to enquiry</Link></div></article>)}</div>
+   <div className="dhc-catalogue-grid" id={"catalogue-"+group.id}>{visible.map(item=><article className="dhc-catalogue-card" key={item.id}>{item.imageUrl&&<img src={item.imageUrl} alt={item.name} loading="lazy" style={{width:"100%",height:150,objectFit:"cover",marginBottom:12}}/>}<h4>{item.name}</h4><div className="dhc-catalogue-card-bottom"><strong>{money(item.price)}</strong><Link href={"/book?type=rental&item="+encodeURIComponent(item.name)+"&equipmentId="+encodeURIComponent(item.id)}>Add to enquiry</Link></div></article>)}</div>
    {group.items.length>6&&<button className="dhc-catalogue-toggle" type="button" aria-expanded={!!expanded[group.id]} aria-controls={"catalogue-"+group.id} onClick={()=>setExpanded(v=>({...v,[group.id]:!v[group.id]}))}>{expanded[group.id]?"View less":"View more"}</button>}
   </section>})}
  </div>;
