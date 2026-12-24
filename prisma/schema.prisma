@@ -82,6 +82,8 @@ model Enquiry {
   subject     String              @default("Equipment enquiry")
   message     String              @default("")
   status      String              @default("NEW")
+  adminNotes  String              @default("")
+  followUpAt  DateTime?
   equipment   EnquiryEquipment[]
   createdAt   DateTime            @default(now())
   updatedAt   DateTime            @updatedAt
@@ -100,5 +102,11 @@ model SiteSetting {
   locationName    String   @default("Kochi, Kerala, India")
   locationAddress String   @default("Kochi, Kerala, India")
   mapUrl          String   @default("https://www.google.com/maps/search/?api=1&query=Kochi%2C%20Kerala%2C%20India")
+  contactEmail    String   @default("josedeepam@gmail.com")
+  phone           String   @default("+91 94961 54864")
+  whatsapp        String   @default("+91 70126 97994")
+  socialLinks     Json     @default("{}")
+  pageContent     Json     @default("{}")
   updatedAt       DateTime @updatedAt
 }
+
