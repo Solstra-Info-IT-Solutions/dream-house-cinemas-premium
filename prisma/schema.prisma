@@ -69,33 +69,10 @@ model EquipmentItem {
   sortOrder   Int               @default(0)
   categoryId  String
   category    EquipmentCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  enquiries   EnquiryEquipment[]
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 }
 
-model Enquiry {
-  id          String              @id @default(cuid())
-  name        String
-  email       String
-  phone       String
-  subject     String              @default("Equipment enquiry")
-  message     String              @default("")
-  status      String              @default("NEW")
-  adminNotes  String              @default("")
-  followUpAt  DateTime?
-  equipment   EnquiryEquipment[]
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-}
-
-model EnquiryEquipment {
-  enquiryId  String
-  equipmentId String
-  enquiry    Enquiry       @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  equipment  EquipmentItem @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
-  @@id([enquiryId, equipmentId])
-}
 
 model SiteSetting {
   id              String   @id @default("global")
