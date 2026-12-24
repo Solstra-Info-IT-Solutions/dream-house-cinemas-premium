@@ -20,43 +20,11 @@ const statusLabel: Record<string, string> = {
 export default async function AdminPage() {
   if (!(await isAdminRequest())) redirect("/admin/login");
 
-  const [
-    categories,
-    equipment,
-    activeEquipment,
-    enquiries,
-    newEnquiries,
-    inProgressEnquiries,
-    projects,
-    publishedProjects,
-    recentWorks,
-    latestEnquiries,
-  ] = await Promise.all([
-    db.workCategory.count(),
-    db.equipmentItem.count(),
-    db.equipmentItem.count({ where: { active: true } }),
-    db.enquiry.count(),
-    db.enquiry.count({ where: { status: "NEW" } }),
-    db.enquiry.count({ where: { status: "IN_PROGRESS" } }),
-    db.project.count(),
-    db.project.count({ where: { published: true } }),
-    db.recentWork.count(),
-    db.enquiry.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      select: { id: true, name: true, email: true, phone: true, subject: true, status: true, createdAt: true },
-    }),
-  ]);
-
-  const stats = [
-    ["Work categories", categories, "Portfolio categories"],
-    ["Projects", projects, `${publishedProjects} published`],
-    ["Recent Works", recentWorks, "Client updates"],
-    ["Equipment", equipment, `${activeEquipment} currently active`],
-    ["Total enquiries", enquiries, "All customer requests"],
-    ["New enquiries", newEnquiries, "Awaiting first response"],
-    ["In progress", inProgressEnquiries, "Follow-up required"],
-  ] as const;
+  const latestEnquiries = await db.enquiry.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 6,
+    select: { id: true, name: true, email: true, phone: true, subject: true, status: true, createdAt: true },
+  });
 
   return (
     <main className="site-shell dhc-site" style={{ minHeight: "100vh", padding: "clamp(24px, 5vw, 64px)", color: "#f4f0e9" }}>
@@ -69,16 +37,6 @@ export default async function AdminPage() {
         <form action="/api/admin/logout" method="post">
           <button className="button-line">Sign out</button>
         </form>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14, marginTop: 34 }}>
-        {stats.map(([label, value, hint]) => (
-          <section key={label} style={cardStyle}>
-            <p className="eyebrow">{label}</p>
-            <strong style={{ display: "block", fontSize: 36, margin: "10px 0 4px" }}>{value}</strong>
-            <small style={{ color: "#aaa" }}>{hint}</small>
-          </section>
-        ))}
       </div>
 
       <section style={{ ...cardStyle, marginTop: 24 }}>

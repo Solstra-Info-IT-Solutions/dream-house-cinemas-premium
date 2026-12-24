@@ -45,34 +45,6 @@ function Footer(){const [links,setLinks]=useState<Record<string,string>>({});use
 const reveal={initial:{opacity:0},whileInView:{opacity:1},viewport:{once:true,amount:.12},transition:{duration:.65,ease:[.22,1,.36,1]} as const};
 function Enquiry({label="Discuss your production"}:{label?:string}){const [email,setEmail]=useState("josedeepam@gmail.com");useEffect(()=>{fetch("/api/public/site-settings",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.settings?.contactEmail)setEmail(d.settings.contactEmail);}).catch(()=>{});},[]);return <a className="button-gold" href={`mailto:${email}?subject=${encodeURIComponent(label)}`}>{label}</a>}
 
-type CmsSection = { id:string; sectionKey:string; type:string; sortOrder:number; content:Record<string,unknown> };
-function CmsSections({pageKey}:{pageKey:string}) {
- const [sections,setSections]=useState<CmsSection[]>([]);
- useEffect(()=>{let live=true;fetch("/api/public/page-sections?pageKey="+encodeURIComponent(pageKey),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(live&&Array.isArray(d?.sections))setSections(d.sections);}).catch(()=>{});return()=>{live=false};},[pageKey]);
- if(!sections.length)return null;
- return <div className="dhc-cms-sections">{sections.map(section=>{
-  const value=section.content||{};
-  const eyebrow=typeof value.eyebrow==="string"?value.eyebrow:"";
-  const title=typeof value.title==="string"?value.title:"";
-  const description=typeof value.description==="string"?value.description:"";
-  const imageUrl=typeof value.imageUrl==="string"&&value.imageUrl.startsWith("https://")?value.imageUrl:"";
-  const altText=typeof value.altText==="string"?value.altText:"";
-  const ctaLabel=typeof value.ctaLabel==="string"?value.ctaLabel:"";
-  const rawCta=typeof value.ctaUrl==="string"?value.ctaUrl:"";
-  const ctaUrl=rawCta.startsWith("/")||rawCta.startsWith("https://")?rawCta:"";
-  const isExternal=ctaUrl.startsWith("https://");
-  return <section key={section.id} className={"dhc-cms-section dhc-cms-"+section.type} data-section={section.sectionKey}>
-   <div className="wrap dhc-cms-section-inner">
-    {eyebrow&&<span className="eyebrow">{eyebrow}</span>}
-    {title&&<h2 className="serif">{title}</h2>}
-    {description&&<p>{description}</p>}
-    {imageUrl&&<img src={imageUrl} alt={altText} loading="lazy" />}
-    {section.type==="video"&&imageUrl&&<a className="button-line" href={imageUrl} target="_blank" rel="noopener noreferrer">View video ↗</a>}
-    {ctaLabel&&ctaUrl&&<a className="button-gold" href={ctaUrl} target={isExternal?"_blank":undefined} rel={isExternal?"noopener noreferrer":undefined}>{ctaLabel}</a>}
-   </div>
-  </section>;
- })}</div>;
-}
 export function HomePage(){
  const cms=useCmsPage("home");
  const heroRef=useRef<HTMLElement>(null);
