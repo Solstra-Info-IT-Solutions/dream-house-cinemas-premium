@@ -110,34 +110,3 @@ model SiteSetting {
   updatedAt       DateTime @updatedAt
 }
 
-model PageSection {
-  id        String   @id @default(cuid())
-  pageKey   String
-  sectionKey String
-  type      String
-  content   Json
-  sortOrder Int      @default(0)
-  published Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([pageKey, sectionKey])
-  @@index([pageKey, published, sortOrder])
-}
-
-model MediaAsset {
-  id              String   @id @default(cuid())
-  filename        String
-  url             String
-  mimeType        String
-  sizeBytes       BigInt
-  altText         String   @default("")
-  folder          String   @default("general")
-  storageProvider String   @default("external")
-  storageKey      String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@index([folder, createdAt])
-  @@index([mimeType])
-}
